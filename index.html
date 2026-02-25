@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🗺️ Sitemap & RSS Generator · Split per 1K URLs</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 20% 30%, #1a1f35, #0a0c1a);
+            font-family: 'Inter', sans-serif;
+            color: #f0f4ff;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        .hero-header {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a5d8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .badge-container {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .badge {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 100px;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(4px);
+        }
+        
+        .control-panel {
+            background: rgba(18, 25, 45, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 2rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .input-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .input-group label {
+            color: #9bb5ff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            background: rgba(10, 15, 30, 0.7);
+            border: 1px solid #2a3a60;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            color: white;
+            font-family: 'Inter', monospace;
+        }
+        .input-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .file-import {
+            grid-column: 1 / -1;
+            background: rgba(30, 40, 65, 0.6);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px dashed #3b82f6;
+        }
+        .file-import input[type="file"] {
+            background: rgba(10, 15, 30, 0.7);
+            border: 1px solid #2a3a60;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            color: white;
+            width: 100%;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            grid-column: 1 / -1;
+        }
+        .btn {
+            background: linear-gradient(135deg, #28344e, #1f2a40);
+            border: none;
+            border-radius: 3rem;
+            padding: 0.8rem 1.8rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            transition: 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+        .btn-success { background: linear-gradient(135deg, #0f6e4a, #10b981); }
+        .btn-info { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .btn-warning { background: linear-gradient(135deg, #b45309, #f59e0b); }
+        .btn:hover { transform: translateY(-3px); filter: brightness(1.1); }
+        
+        .progress-area {
+            background: rgba(18, 25, 45, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        .progress-bar-container {
+            height: 12px;
+            background: rgba(10, 15, 30, 0.6);
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid #2a3a60;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .log-area {
+            background: rgba(8, 12, 25, 0.8);
+            border-radius: 1rem;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border: 1px solid #2a3a60;
+            margin-top: 1rem;
+        }
+        
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .file-card {
+            background: rgba(22, 32, 55, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .file-icon {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        .file-info { flex: 1; }
+        .file-name { font-weight: 600; margin-bottom: 0.2rem; }
+        .file-meta { font-size: 0.75rem; color: #8ba3d9; }
+        
+        .footer { margin-top: 3rem; text-align: center; color: #5f79b0; }
+        
+        .sitemap-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .stat-card {
+            background: rgba(30, 40, 65, 0.6);
+            border-radius: 1rem;
+            padding: 1.2rem;
+            border: 1px solid #3b82f6;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero-header">
+        <div class="hero-title">
+            <i class="fas fa-sitemap"></i> Sitemap & RSS Generator
+        </div>
+        <div class="badge-container">
+            <span class="badge"><i class="fas fa-file-code"></i> Split per 1.000 URL</span>
+            <span class="badge"><i class="fas fa-rss"></i> RSS Feed</span>
+            <span class="badge"><i class="fas fa-file-import"></i> Import URLs</span>
+            <span class="badge"><i class="fas fa-file-archive"></i> Download ZIP</span>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <div class="input-group">
+            <label><i class="fas fa-link"></i> Base URL Domain</label>
+            <input type="text" id="baseDomain" value="https://exampledomain.com" placeholder="https://domainmu.com">
+            <small style="color: #8ba3d9;">Domain untuk sitemap & RSS</small>
+        </div>
+
+        <div class="input-group">
+            <label><i class="fas fa-list"></i> Daftar URLs (satu per baris)</label>
+            <textarea id="urlList" placeholder="https://domainmu.com/movie1.html&#10;https://domainmu.com/movie2.html">https://inflix.pages.dev/76600
+https://inflix.pages.dev/157336
+https://inflix.pages.dev/299534
+https://inflix.pages.dev/24428
+https://inflix.pages.dev/11
+https://inflix.pages.dev/155
+https://inflix.pages.dev/27205
+https://inflix.pages.dev/49026
+https://inflix.pages.dev/49538
+https://inflix.pages.dev/68721</textarea>
+        </div>
+
+        <div class="file-import">
+            <label><i class="fas fa-file-import"></i> Import dari file .txt</label>
+            <input type="file" id="txtFileInput" accept=".txt">
+            <small style="color: #8ba3d9; display: block; margin-top: 0.5rem;">File dengan satu URL per baris</small>
+        </div>
+
+        <div class="input-group">
+            <label><i class="fas fa-sliders-h"></i> Split per</label>
+            <select id="splitSize">
+                <option value="1000">1.000 URL per sitemap</option>
+                <option value="500">500 URL per sitemap</option>
+                <option value="2000">2.000 URL per sitemap</option>
+                <option value="5000">5.000 URL per sitemap</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label><i class="fas fa-calendar-alt"></i> Last Modified</label>
+            <input type="date" id="lastmodDate" value="2026-02-26">
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" id="generateBtn"><i class="fas fa-cogs"></i> Generate Sitemap & RSS</button>
+            <button class="btn btn-success" id="downloadZipBtn" disabled><i class="fas fa-file-archive"></i> Download ZIP</button>
+            <button class="btn btn-info" id="copySitemapIndexBtn" disabled><i class="fas fa-copy"></i> Copy Sitemap Index</button>
+            <button class="btn" id="clearLogsBtn"><i class="fas fa-broom"></i> Clear Logs</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="sitemap-stats" id="statsContainer" style="display: none;">
+        <div class="stat-card">
+            <div class="stat-number" id="totalUrlsStat">0</div>
+            <div>Total URLs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="sitemapCountStat">0</div>
+            <div>Sitemap Files</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="rssItemsStat">0</div>
+            <div>RSS Items</div>
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-area">
+        <div class="progress-stats">
+            <span><i class="fas fa-chart-line"></i> Progress: <span id="progressPercent">0%</span></span>
+            <span><i class="fas fa-file"></i> <span id="generatedCount">0</span> / <span id="totalCount">0</span> files</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="log-area" id="logArea">
+            <div>⏳ Siap generate sitemap & RSS...</div>
+        </div>
+    </div>
+
+    <!-- Generated Files Preview -->
+    <h3 style="margin: 1.5rem 0 1rem;"><i class="fas fa-file-code"></i> Generated Files (<span id="previewCount">0</span>)</h3>
+    <div class="preview-grid" id="filePreviewGrid">
+        <div style="color: #6b83b0; text-align: center; padding: 2rem;">Belum ada file yang digenerate</div>
+    </div>
+
+    <div class="footer">
+        <i class="fas fa-check-circle" style="color:#10b981;"></i> Sitemap Index Split per 1.000 URLs · RSS Feed · XML Valid
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function() {
+    // ========== DOM ELEMENTS ==========
+    const baseDomainInput = document.getElementById('baseDomain');
+    const urlListTextarea = document.getElementById('urlList');
+    const txtFileInput = document.getElementById('txtFileInput');
+    const splitSizeSelect = document.getElementById('splitSize');
+    const lastmodDateInput = document.getElementById('lastmodDate');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadZipBtn = document.getElementById('downloadZipBtn');
+    const copySitemapIndexBtn = document.getElementById('copySitemapIndexBtn');
+    const clearLogsBtn = document.getElementById('clearLogsBtn');
+    const logArea = document.getElementById('logArea');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressFill = document.getElementById('progressFill');
+    const generatedCountSpan = document.getElementById('generatedCount');
+    const totalCountSpan = document.getElementById('totalCount');
+    const filePreviewGrid = document.getElementById('filePreviewGrid');
+    const previewCountSpan = document.getElementById('previewCount');
+    const statsContainer = document.getElementById('statsContainer');
+    const totalUrlsStat = document.getElementById('totalUrlsStat');
+    const sitemapCountStat = document.getElementById('sitemapCountStat');
+    const rssItemsStat = document.getElementById('rssItemsStat');
+
+    let generatedFiles = [];
+    let isGenerating = false;
+    let currentUrls = [];
+
+    // ========== FUNGSI BANTU ==========
+    function log(message, type = 'info') {
+        const entry = document.createElement('div');
+        entry.innerHTML = `[${new Date().toLocaleTimeString()}] ${message}`;
+        entry.style.color = type === 'error' ? '#f87171' : type === 'success' ? '#4ade80' : '#a5d8ff';
+        logArea.appendChild(entry);
+        logArea.scrollTop = logArea.scrollHeight;
+    }
+
+    function clearLogs() { 
+        logArea.innerHTML = '<div>⏳ Log dibersihkan...</div>';
+    }
+
+    function escapeXml(unsafe) {
+        if (!unsafe) return '';
+        return unsafe.replace(/[<>&'"]/g, function (c) {
+            switch (c) {
+                case '<': return '&lt;';
+                case '>': return '&gt;';
+                case '&': return '&amp;';
+                case '\'': return '&apos;';
+                case '"': return '&quot;';
+                default: return c;
+            }
+        });
+    }
+
+    // Validasi URL
+    function isValidUrl(string) {
+        try {
+            new URL(string);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    // Parse URLs dari textarea
+    function parseUrls() {
+        const text = urlListTextarea.value.trim();
+        if (!text) return [];
+        
+        const lines = text.split(/\r?\n/);
+        const urls = [];
+        
+        for (const line of lines) {
+            const url = line.trim();
+            if (url && isValidUrl(url)) {
+                urls.push(url);
+            } else if (url) {
+                log(`⚠️ URL tidak valid: ${url}`, 'warning');
+            }
+        }
+        
+        return urls;
+    }
+
+    // ========== IMPORT TXT ==========
+    txtFileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const content = e.target.result;
+            const lines = content.split(/\r?\n/);
+            const validUrls = [];
+            
+            for (const line of lines) {
+                const url = line.trim();
+                if (url && isValidUrl(url)) {
+                    validUrls.push(url);
+                }
+            }
+            
+            if (validUrls.length > 0) {
+                urlListTextarea.value = validUrls.join('\n');
+                log(`📄 Import ${validUrls.length} URL dari file ${file.name}`, 'success');
+            } else {
+                log('❌ Tidak ada URL valid dalam file', 'error');
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    // ========== GENERATE SITEMAP ==========
+    function generateSitemapFiles(urls, baseDomain, splitSize, lastmod) {
+        const files = [];
+        const totalUrls = urls.length;
+        const totalSitemaps = Math.ceil(totalUrls / splitSize);
+        
+        log(`📊 Akan membuat ${totalSitemaps} file sitemap (${splitSize} URL per file)`);
+        
+        // Generate each sitemap file
+        for (let i = 0; i < totalSitemaps; i++) {
+            const startIdx = i * splitSize;
+            const endIdx = Math.min(startIdx + splitSize, totalUrls);
+            const sitemapUrls = urls.slice(startIdx, endIdx);
+            
+            let sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
+            
+            for (const url of sitemapUrls) {
+                sitemapContent += `
+  <url>
+    <loc>${escapeXml(url)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`;
+            }
+            
+            sitemapContent += `
+</urlset>`;
+            
+            const filename = `sitemap-${i + 1}.xml`;
+            files.push({
+                filename,
+                content: sitemapContent,
+                type: 'sitemap',
+                index: i + 1,
+                urlCount: sitemapUrls.length
+            });
+            
+            log(`✅ ${filename} (${sitemapUrls.length} URL)`, 'success');
+        }
+        
+        // Generate sitemap index
+        let sitemapIndexContent = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
+        
+        for (let i = 0; i < totalSitemaps; i++) {
+            const sitemapUrl = `${baseDomain}/sitemap-${i + 1}.xml`;
+            sitemapIndexContent += `
+  <sitemap>
+    <loc>${escapeXml(sitemapUrl)}</loc>
+    <lastmod>${lastmod}</lastmod>
+  </sitemap>`;
+        }
+        
+        sitemapIndexContent += `
+</sitemapindex>`;
+        
+        files.push({
+            filename: 'sitemap-index.xml',
+            content: sitemapIndexContent,
+            type: 'sitemap-index',
+            urlCount: totalSitemaps
+        });
+        
+        log(`✅ sitemap-index.xml (${totalSitemaps} sitemaps)`, 'success');
+        
+        return files;
+    }
+
+    // ========== GENERATE RSS FEED ==========
+    function generateRssFeed(urls, baseDomain, lastmod) {
+        const now = new Date().toUTCString();
+        const items = urls.map((url, index) => {
+            // Extract filename from URL
+            const urlObj = new URL(url);
+            const pathParts = urlObj.pathname.split('/');
+            const filename = pathParts[pathParts.length - 1] || `item-${index + 1}`;
+            const title = filename.replace(/\.[^/.]+$/, "").replace(/-/g, ' ');
+            
+            return `
+    <item>
+        <title>${escapeXml(title.substring(0, 100))}</title>
+        <link>${escapeXml(url)}</link>
+        <guid isPermaLink="false">${escapeXml(filename)}-${index}</guid>
+        <pubDate>${now}</pubDate>
+        <description>Movie page generated from TMDB data</description>
+    </item>`;
+        }).join('');
+
+        const rssContent = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Movie Feed</title>
+        <link>${escapeXml(baseDomain)}/</link>
+        <description>Latest generated movies - ${urls.length} items</description>
+        <language>en-us</language>
+        <pubDate>${now}</pubDate>
+        <lastBuildDate>${now}</lastBuildDate>
+        <atom:link href="${escapeXml(baseDomain)}/feed.xml" rel="self" type="application/rss+xml"/>
+        ${items}
+    </channel>
+</rss>`;
+        
+        return {
+            filename: 'feed.xml',
+            content: rssContent,
+            type: 'rss',
+            urlCount: urls.length
+        };
+    }
+
+    // ========== GENERATE ROBOTS.TXT ==========
+    function generateRobotsTxt(baseDomain) {
+        const content = `User-agent: *
+Allow: /
+Sitemap: ${baseDomain}/sitemap-index.xml`;
+        
+        return {
+            filename: 'robots.txt',
+            content,
+            type: 'robots'
+        };
+    }
+
+    // ========== MAIN GENERATE ==========
+    async function generate() {
+        if (isGenerating) { log('⏳ Masih dalam proses...', 'error'); return; }
+
+        // Parse URLs
+        const urls = parseUrls();
+        if (urls.length === 0) {
+            log('❌ Tidak ada URL valid', 'error');
+            return;
+        }
+
+        currentUrls = urls;
+        const baseDomain = baseDomainInput.value.trim();
+        if (!baseDomain) {
+            log('❌ Base domain harus diisi', 'error');
+            return;
+        }
+
+        const splitSize = parseInt(splitSizeSelect.value);
+        const lastmod = lastmodDateInput.value;
+
+        // Update stats
+        statsContainer.style.display = 'grid';
+        totalUrlsStat.innerText = urls.length;
+        
+        // Clear previous
+        generatedFiles = [];
+        updateFilePreview();
+        
+        const totalSitemaps = Math.ceil(urls.length / splitSize);
+        totalCountSpan.innerText = totalSitemaps + 2; // sitemaps + sitemap-index + rss + robots
+        generatedCountSpan.innerText = '0';
+        progressPercent.innerText = '0%';
+        progressFill.style.width = '0%';
+        
+        log(`🚀 Generate sitemap & RSS untuk ${urls.length} URL...`);
+        isGenerating = true;
+        downloadZipBtn.disabled = true;
+        copySitemapIndexBtn.disabled = true;
+
+        try {
+            // Generate sitemaps
+            const sitemapFiles = generateSitemapFiles(urls, baseDomain, splitSize, lastmod);
+            for (const file of sitemapFiles) {
+                generatedFiles.push(file);
+                generatedCountSpan.innerText = generatedFiles.length;
+                updateFilePreview();
+            }
+
+            // Generate RSS
+            const rssFile = generateRssFeed(urls, baseDomain, lastmod);
+            generatedFiles.push(rssFile);
+            generatedCountSpan.innerText = generatedFiles.length;
+            updateFilePreview();
+
+            // Generate robots.txt
+            const robotsFile = generateRobotsTxt(baseDomain);
+            generatedFiles.push(robotsFile);
+            generatedCountSpan.innerText = generatedFiles.length;
+            updateFilePreview();
+
+            // Update stats
+            sitemapCountStat.innerText = sitemapFiles.length - 1; // -1 karena sitemap-index
+            rssItemsStat.innerText = urls.length;
+            
+            progressPercent.innerText = '100%';
+            progressFill.style.width = '100%';
+            
+            log(`🎉 Selesai! ${generatedFiles.length} file berhasil digenerate:`, 'success');
+            log(`   • ${sitemapFiles.length - 1} sitemap files`, 'info');
+            log(`   • sitemap-index.xml`, 'info');
+            log(`   • feed.xml (${urls.length} items)`, 'info');
+            log(`   • robots.txt`, 'info');
+            
+            downloadZipBtn.disabled = false;
+            copySitemapIndexBtn.disabled = false;
+            
+        } catch (error) {
+            log(`❌ Error: ${error.message}`, 'error');
+        } finally {
+            isGenerating = false;
+        }
+    }
+
+    function updateFilePreview() {
+        previewCountSpan.innerText = generatedFiles.length;
+        if (!generatedFiles.length) {
+            filePreviewGrid.innerHTML = '<div style="color: #6b83b0; text-align: center; padding: 2rem;">Belum ada file</div>';
+            return;
+        }
+        
+        filePreviewGrid.innerHTML = generatedFiles.map(f => {
+            let icon = 'fa-file-code';
+            if (f.filename.includes('sitemap-index')) icon = 'fa-sitemap';
+            else if (f.filename.includes('sitemap')) icon = 'fa-file-xml';
+            else if (f.filename === 'feed.xml') icon = 'fa-rss';
+            else if (f.filename === 'robots.txt') icon = 'fa-robot';
+            
+            return `
+            <div class="file-card">
+                <div class="file-icon"><i class="fas ${icon}"></i></div>
+                <div class="file-info">
+                    <div class="file-name">${f.filename}</div>
+                    <div class="file-meta">${f.type === 'sitemap' ? f.urlCount + ' URL' : f.type === 'rss' ? f.urlCount + ' items' : ''}</div>
+                </div>
+            </div>
+        `}).join('');
+    }
+
+    function downloadZip() {
+        if (!generatedFiles.length) return;
+        
+        const zip = new JSZip();
+        generatedFiles.forEach(f => zip.file(f.filename, f.content));
+        
+        zip.generateAsync({ type: 'blob' }).then(blob => {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `sitemap_rss_${Date.now()}.zip`;
+            link.click();
+            log('📦 ZIP berhasil didownload', 'success');
+        });
+    }
+
+    function copySitemapIndex() {
+        const sitemapIndex = generatedFiles.find(f => f.filename === 'sitemap-index.xml');
+        if (!sitemapIndex) {
+            log('❌ Sitemap index tidak ditemukan', 'error');
+            return;
+        }
+        
+        navigator.clipboard.writeText(sitemapIndex.content).then(() => {
+            log('📋 Sitemap index berhasil di-copy ke clipboard', 'success');
+        });
+    }
+
+    // ========== EVENT ==========
+    generateBtn.addEventListener('click', generate);
+    downloadZipBtn.addEventListener('click', downloadZip);
+    copySitemapIndexBtn.addEventListener('click', copySitemapIndex);
+    clearLogsBtn.addEventListener('click', clearLogs);
+
+    log('✅ Sitemap & RSS Generator siap! Import URLs atau paste manual.');
+})();
+</script>
+</body>
+</html>
